@@ -821,7 +821,7 @@ function SAT(id, name, orb, inc, mom, ph) {
     facts: [['Тип', 'кубсат сайта'], ['Орбита', 'низкая околоземная (модель)'], ['Слот', 'сдаётся в аренду под рекламу']] };
 }
 MOONS.push(SAT('sat1', 'Спутник A', 1.75, 0.9, 1.7, 0.2), SAT('sat2', 'Спутник B', 2.1, -0.6, 1.3, 2.4), SAT('sat3', 'Спутник C', 3.6, 0.3, 0.9, 4.1));
-var PLANET_SLOTS = BODIES.slice(1, 9);
+var PLANET_SLOTS = BODIES.slice(0, 9);
 PLANET_SLOTS.forEach(function (b) { b.slot = true; });
 BODIES.push.apply(BODIES, MOONS);
 
@@ -1947,7 +1947,7 @@ function sponsorBlock(b) {
     if (sp.demo) box.appendChild(el('div', 'src', t('demoSponsorNote')));
   } else if (b.slot) {
     box.appendChild(el('div', 'tag', tr('Рекламное место','Ad placement')));
-    box.appendChild(el('div', 'para', tr('Пример рекламной панели рядом с планетой.','Preview of a sponsor panel beside this planet.')));
+    box.appendChild(el('div', 'para', tr('Так выглядит рекламная панель на карте.','Preview of a sponsor panel on the map.')));
     var bb = el('button', 'primary', tr('О размещении','Placement details'));
     bb.onclick = function () { planetAdsModal(b); };
     box.appendChild(bb);
@@ -2252,10 +2252,10 @@ bReset.addEventListener('click', function () {
 });
 bStar.addEventListener('click', starPickerModal);
 function planetAdsModal(selected) {
-  openModal(tr('Реклама на планетах','Planet advertising'), function (panel) {
+  openModal(tr('Реклама на Солнце и планетах','Sun and planet advertising'), function (panel) {
     panel.appendChild(el('p', 'para', selected
-      ? tr('Планета: ', 'Planet: ') + bt(selected).name
-      : tr('Выберите планету, чтобы увидеть рекламную панель рядом с ней.','Choose a planet to see its advertising panel.')));
+      ? tr('Объект: ', 'Location: ') + bt(selected).name
+      : tr('Выберите Солнце или планету для просмотра рекламной панели.','Choose the Sun or a planet to preview an ad panel.')));
     if (!selected) {
       PLANET_SLOTS.forEach(function (planet) {
         var row = el('div', 'srow');
@@ -2268,8 +2268,8 @@ function planetAdsModal(selected) {
       });
     }
     panel.appendChild(el('p', 'para', tr(
-      'Для заявки укажите планету, название бренда и желаемые даты. Наличие места и цену подтвердим в переписке.',
-      'To enquire, include the planet, your brand and your preferred dates. Availability and pricing are confirmed by message.')));
+      'Для заявки укажите Солнце или планету, название бренда и желаемые даты. Наличие места и цену подтвердим в переписке.',
+      'To enquire, include the Sun or planet name, your brand and your preferred dates. Availability and pricing are confirmed by message.')));
     var contact = el('a', 'ad-contact', tr('Связаться в Instagram ↗','Contact us on Instagram ↗'));
     contact.href = 'https://www.instagram.com/solar_ascii/';
     contact.target = '_blank';
