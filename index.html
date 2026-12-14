@@ -55,6 +55,7 @@
   button:hover:not(:disabled) { border-color: var(--acc); }
   #privacyLink { align-self: center; padding: 7px 10px; font-size: 12px; color: var(--ink); text-underline-offset: 3px; }
   #privacyLink:hover { color: var(--acc); }
+  .ad-contact { display: inline-flex; align-items: center; min-height: 36px; border: 1px solid var(--hot); color: var(--hot); padding: 3px 10px; text-underline-offset: 3px; }
   button:disabled { opacity: .4; cursor: default; }
   button:focus-visible, input:focus-visible { outline: 2px solid #7fe3ff; outline-offset: 2px; }
   button[aria-pressed="true"], #nav button.on { border-color: var(--acc); box-shadow: 0 0 10px #4fc3e055 inset; }
@@ -192,7 +193,7 @@ body.portraitMode #c{outline:1px solid var(--line)}
     <button id="bMode" disabled>Dive in</button>
     <button id="bStar" class="hot">★ Star</button>
     <button id="bCons">Constellations</button>
-    <button id="bAds">Instagram ↗</button>
+    <button id="bAds">Advertising</button>
     <button id="barMoreBtn" aria-expanded="false" aria-controls="barMore">⋯ More</button>
     <div id="barMore">
       <button id="bAuto" aria-pressed="true">Auto-rotate</button>
@@ -820,6 +821,8 @@ function SAT(id, name, orb, inc, mom, ph) {
     facts: [['Тип', 'кубсат сайта'], ['Орбита', 'низкая околоземная (модель)'], ['Слот', 'сдаётся в аренду под рекламу']] };
 }
 MOONS.push(SAT('sat1', 'Спутник A', 1.75, 0.9, 1.7, 0.2), SAT('sat2', 'Спутник B', 2.1, -0.6, 1.3, 2.4), SAT('sat3', 'Спутник C', 3.6, 0.3, 0.9, 4.1));
+var PLANET_SLOTS = BODIES.slice(1, 9);
+PLANET_SLOTS.forEach(function (b) { b.slot = true; });
 BODIES.push.apply(BODIES, MOONS);
 
 // ============ СОЗВЕЗДИЯ ============
@@ -1687,9 +1690,9 @@ function drawPlaque(b) {
     return;
   }
   var rows = [];
-  var tag = sp ? t('adTag') : t('freeSlotTag');
+  var tag = sp ? t('adTag') : tr('РЕКЛАМНОЕ МЕСТО','AD PLACEMENT');
   var goVisit = LANG === 'ru' ? '> \u041f\u0415\u0420\u0415\u0419\u0422\u0418 \u041d\u0410 \u0421\u0410\u0419\u0422' : '> VISIT SITE';
-  var lines = sp ? [brand, sp.tagline || '', goVisit] : [brand.length > maxw - 4 ? t('yourLogoHere') : brand, b.slot ? (LANG === 'ru' ? ('от ' + usd(b.slot.price) + '/\u043c\u0435\u0441 \u00b7 \u043a\u043d\u043e\u043f\u043a\u0430 \u00ab\u0420\u0435\u043a\u043b\u0430\u043c\u0430\u00bb') : ('from ' + usd(b.slot.price) + '/mo \u00b7 tap \u201cAdvertise\u201d')) : ''];
+  var lines = sp ? [brand, sp.tagline || '', goVisit] : [t('yourLogoHere'), tr('ПРИМЕР РАЗМЕЩЕНИЯ','PLACEMENT PREVIEW')];
   var inner = Math.min(maxw - 2, Math.max(tag.length, lines.reduce(function (m, s) { return Math.max(m, s.length); }, 0)) + 2);
   var logoRows = (sp && sp.asc) ? sp.asc : null, lh = logoRows ? logoRows.length : 0;
   var bw = inner + 2, bh = lines.length + 2 + lh + 1;
@@ -1943,9 +1946,11 @@ function sponsorBlock(b) {
     if (u) { var bt2 = el('button', 'primary', t('visitSite')); bt2.onclick = function () { track('sponsor_click', { slot: b.id, brand: sp.brand }); window.open(u, '_blank', 'noopener'); }; box.appendChild(bt2); }
     if (sp.demo) box.appendChild(el('div', 'src', t('demoSponsorNote')));
   } else if (b.slot) {
-    box.appendChild(el('div', 'tag', t('freeSlotTag')));
-    box.appendChild(el('div', 'para', t('slotFrom', { tier: tierName(b.slot.tier), price: usd(b.slot.price) })));
-    var bb = el('button', 'primary', t('claimSlot')); bb.onclick = function () { buySlotModal(b.id); }; box.appendChild(bb);
+    box.appendChild(el('div', 'tag', tr('Рекламное место','Ad placement')));
+    box.appendChild(el('div', 'para', tr('Пример рекламной панели рядом с планетой.','Preview of a sponsor panel beside this planet.')));
+    var bb = el('button', 'primary', tr('О размещении','Placement details'));
+    bb.onclick = function () { planetAdsModal(b); };
+    box.appendChild(bb);
   }
   return box;
 }
@@ -2246,7 +2251,33 @@ bReset.addEventListener('click', function () {
   clearSky(); focus = -2; uiSel = { k: 'x', v: 0 }; focusOn(-1); cam.yaw = 0.5; cam.gy = 0.5; cam.gp = sysPitch(); cam.fly = 3.2; cam.goal = sysDist();
 });
 bStar.addEventListener('click', starPickerModal);
-bAds.addEventListener('click', function () { window.open('https://www.instagram.com/solar_ascii/','_blank','noopener,noreferrer'); });
+function planetAdsModal(selected) {
+  openModal(tr('Реклама на планетах','Planet advertising'), function (panel) {
+    panel.appendChild(el('p', 'para', selected
+      ? tr('Планета: ', 'Planet: ') + bt(selected).name
+      : tr('Выберите планету, чтобы увидеть рекламную панель рядом с ней.','Choose a planet to see its advertising panel.')));
+    if (!selected) {
+      PLANET_SLOTS.forEach(function (planet) {
+        var row = el('div', 'srow');
+        row.appendChild(el('span', 'sn', bt(planet).name));
+        var view = el('button', '', tr('Посмотреть','Preview'));
+        view.setAttribute('aria-label', tr('Посмотреть: ','Preview: ') + bt(planet).name);
+        view.onclick = function () { closeModal(); exitDive(); focusOn(planet.i); };
+        row.appendChild(view);
+        panel.appendChild(row);
+      });
+    }
+    panel.appendChild(el('p', 'para', tr(
+      'Для заявки укажите планету, название бренда и желаемые даты. Наличие места и цену подтвердим в переписке.',
+      'To enquire, include the planet, your brand and your preferred dates. Availability and pricing are confirmed by message.')));
+    var contact = el('a', 'ad-contact', tr('Связаться в Instagram ↗','Contact us on Instagram ↗'));
+    contact.href = 'https://www.instagram.com/solar_ascii/';
+    contact.target = '_blank';
+    contact.rel = 'noopener noreferrer';
+    panel.appendChild(contact);
+  });
+}
+bAds.addEventListener('click', function () { planetAdsModal(); });
 $('barMoreBtn').addEventListener('click', function (e) {
   var m = $('barMore'), open = !m.classList.contains('open');
   m.classList.toggle('open', open); this.setAttribute('aria-expanded', String(open)); this.textContent = open ? t('less') : t('more');
@@ -2310,7 +2341,7 @@ function applyLangToUI() {
   var depthLabel = document.querySelector('label[for="depth"]'); if (depthLabel) depthLabel.textContent = t('depth');
   dAuto.textContent = t('autoDive');
   bCons.textContent = t('constellations');
-  bAds.textContent = 'Instagram ↗';
+  bAds.textContent = tr('Реклама','Advertising');
   var bm = $('barMoreBtn'); bm.textContent = $('barMore').classList.contains('open') ? t('less') : t('more');
   bAuto.textContent = t('autoRotate');
   bTour.textContent = t('tour');
